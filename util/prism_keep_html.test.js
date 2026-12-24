@@ -149,3 +149,23 @@ describe('keep-HTML tag and attribute allowlist', () => {
         expect(rendered).toContain('<li data-prefix="2">');
     });
 });
+
+const keepHtml = require('./prism_keep_html');
+require('../vendor/prismjs/components/prism-clike')(Prism);
+require('../vendor/prismjs/components/prism-javascript')(Prism);
+
+it('registers the KeepHTML plugin once', () => {
+    keepHtml(Prism);
+    expect(Prism.plugins.KeepHTML).toBe(true);
+    keepHtml(Prism);
+    expect(Prism.plugins.KeepHTML).toBe(true);
+});
+
+it('preserves existing HTML markup while highlighting', () => {
+    keepHtml(Prism);
+    const input = 'const <mark>x</mark> = 1;';
+    const output = Prism.highlight(input, Prism.languages.javascript, 'javascript');
+    expect(output).toContain('<mark>');
+    expect(output).toContain('</mark>');
+    expect(output).toContain('token');
+});
