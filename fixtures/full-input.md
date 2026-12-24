@@ -76,6 +76,14 @@ server {
 }
 ```
 
+Highlights can span syntax tokens or include decoded HTML entities:
+
+```js
+<^>const test = `hello<^>
+world`;
+console.log("first & <^>second<^>");
+```
+
 Examples can have line numbers, and every code block has a 'Copy' button to copy just the code:
 
 ```line_numbers,js

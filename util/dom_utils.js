@@ -167,8 +167,10 @@ const domSplit = (root, node, offset = null, nodeInRight = true) => {
     while (root !== bound.parentNode) {
         const parent = bound.parentNode;
 
-        // Create the split if there are siblings, or self needs to be in right
-        if (bound.nextSibling || nodeInRight) {
+        // Only the original split node belongs wholly on the right. Ancestors
+        // have already been split, so their remaining content stays on the left.
+        const moveBound = nodeInRight && bound === workingNode;
+        if (bound.nextSibling || moveBound) {
             // Move everything after the bound in the parent into a new sub-branch
             const right = parent.cloneNode(false);
             while (bound.nextSibling) appendChild(right, bound.nextSibling);
@@ -177,7 +179,7 @@ const domSplit = (root, node, offset = null, nodeInRight = true) => {
             append(parent, right);
 
             // Handle having the node itself in the right branch
-            if (nodeInRight) prependChild(right, bound);
+            if (moveBound) prependChild(right, bound);
         }
 
         // Move the bound up

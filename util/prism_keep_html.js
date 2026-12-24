@@ -22,7 +22,7 @@ limitations under the License.
 
 const { Parser } = require('htmlparser2');
 const { DomHandler, Element } = require('domhandler');
-const { prepend, appendChild } = require('domutils');
+const { prepend, appendChild, textContent } = require('domutils');
 const domserializer = require('dom-serializer').default;
 
 const {
@@ -254,17 +254,21 @@ const plugin = Prism => {
         handler.ontext = value => {
             ontext.call(handler, value);
 
+            // DomHandler coalesces adjacent text callbacks (including decoded
+            // entities), so offsets must include text already in this node.
+            const nodeOffset = textContent(handler.lastNode).length - value.length;
+
             nodes.forEach(node => {
                 // If this node starts within the text, track that
                 if (!node.openNode && pos + value.length > node.open) {
                     node.openNode = handler.lastNode;
-                    node.openPos = node.open - pos;
+                    node.openPos = nodeOffset + node.open - pos;
                 }
 
                 // If this node ends within the text, or at the end of it, track that
                 if (!node.closeNode && pos + value.length >= node.close) {
                     node.closeNode = handler.lastNode;
-                    node.closePos = node.close - pos;
+                    node.closePos = nodeOffset + node.close - pos;
                 }
             });
 

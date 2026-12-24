@@ -16,6 +16,9 @@ limitations under the License.
 
 'use strict';
 
+const { parseDocument } = require('htmlparser2');
+const { findAll, textContent } = require('domutils');
+
 const md = require('markdown-it')().use(require('./prismjs'), { logging: true });
 
 it('handles a code fence with a language (adding the class to the pre + highlighting)', () => {
@@ -188,6 +191,23 @@ describe('HTML preservation', () => {
 <mark>\`</mark></span>
 </code></pre>
 `);
+    });
+
+    it.each([
+        [ 'ruby', '<^><% %><^>\n<% %>', '<% %>' ],
+        [ 'ruby', '<^>to: ""<^>', 'to: ""' ],
+        [ 'js', '<^>const test = `hello<^>\nworld`;', 'const test = `hello' ],
+        [ 'js', 'console.log("<^>hello & world<^>");', 'hello & world' ],
+        [ 'js', 'console.log("first & <^>second<^>");', 'second' ],
+        [ 'js', 'const a = "<^>abc<^>";', 'abc' ],
+    ])('preserves the marked text in %s code: %s', (language, code, marked) => {
+        const rendered = mdHtml.render(`\`\`\`${language}\n${code}\n\`\`\``);
+        const document = parseDocument(rendered);
+        const marks = findAll(node => node.name === 'mark', document.children);
+        const codes = findAll(node => node.name === 'code', document.children);
+        expect(marks.map(textContent).join('')).toBe(marked);
+        expect(codes.map(textContent).join('')).toBe(`${code.replace(/<\^>/g, '')}\n`);
+        expect(rendered).toContain('class="token ');
     });
 
     it('handles HTML outside the code block', () => {
