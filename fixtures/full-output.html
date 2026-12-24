@@ -128,6 +128,12 @@ Please refer to our style and formatting guidelines for more detailed explanatio
     . . .
 <span class="token punctuation">}</span>
 </code></pre>
+<p>Highlights can span syntax tokens or include decoded HTML entities:</p>
+<div class="code-label" title=""></div>
+<pre class="language-javascript"><code><mark><span class="token keyword">const</span> test <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">hello</span></span></mark><span class="token template-string"><span class="token string">
+world</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+console<span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token string">&quot;first &amp; <mark>second</mark>&quot;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
 <p>Examples can have line numbers, and every code block has a ‘Copy’ button to copy just the code:</p>
 <div class="code-label" title=""></div>
 <pre class="prefixed line_numbers language-javascript"><code><ol><li data-prefix="1"><span class="token keyword">const</span> test <span class="token operator">=</span> <span class="token string">&apos;hello&apos;</span><span class="token punctuation">;</span>
